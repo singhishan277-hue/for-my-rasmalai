@@ -616,6 +616,15 @@ body {
   opacity: 0;
 }
 
+/* After 51.4 s only the lyrics stay on screen. */
+.experience.is-lyrics-only .name-svg,
+.experience.is-lyrics-only .finale,
+.experience.is-lyrics-only .opening {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1s ease, visibility 1s ease;
+}
+
 /* After the first 51.4 s the words grow and fill the screen. */
 .lyrics.is-big {
   justify-content: center;

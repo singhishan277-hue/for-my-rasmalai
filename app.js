@@ -1830,6 +1830,8 @@
     // dark background shows through and the big words sit on it.
     veil.style.transitionDuration = '1s';
     veil.classList.remove('is-on');
+    // Lettering and finale are DOM, not canvas, so hide them here.
+    experience.classList.add('is-lyrics-only');
   }
 
   function startFromAudio() {
@@ -1855,6 +1857,7 @@
       firstPass = true;
       setBigMode(false);
       sceneAlpha = 1;
+      experience.classList.remove('is-lyrics-only');
       resetLyrics();
       beginCycle(performance.now());
       syncLyricsFrame();
