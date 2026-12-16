@@ -460,6 +460,9 @@ body {
     0 0 18px rgba(255, 170, 205, 0.55),
     0 0 54px rgba(255, 20, 84, 0.42),
     0 2px 6px rgba(60, 0, 14, 0.8);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .gate-sub {
