@@ -1411,7 +1411,7 @@
     }
     if (!cycleFlags.fade && t >= FADE_AT) {
       cycleFlags.fade = true;
-      if (!replayLock) {
+      if (!replayLock && !firstPass) {
         veil.style.transitionDuration = '1.2s';
         veil.classList.add('is-on');
       }
@@ -1822,7 +1822,10 @@
   function firstPassEnd() {
     firstPass = false;
     setBigMode(true);
-    // The visuals stay where the loop left them; the word clock takes over.
+    // The canvas has faded by now. Clear the end-of-sequence veil so the
+    // dark background shows through and the big words sit on it.
+    veil.style.transitionDuration = '1s';
+    veil.classList.remove('is-on');
   }
 
   function startFromAudio() {
