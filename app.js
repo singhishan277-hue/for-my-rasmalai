@@ -1525,7 +1525,9 @@
 
     let t = (now - startTime) / 1000;
     if (t < 0) t = 0;
-    if (t >= LOOP_AT) {
+    // The sequence loops only for the first 51.4 s. After that it stays put.
+    if (firstPass && t >= LOOP_AT) {
+      firstPass = false;
       beginCycle(now);
       t = 0;
       dt = 0.016;
@@ -1696,6 +1698,9 @@
 
   let built = false;
   let currentCue = null;
+  let firstPass = true;
+  let bigMode = false;
+  const BIG_START_AT = 51.4;   // the visual loop ends here; the words grow after it
   let locked = false;
   let syncRaf = 0;
   let lineEl = null;
@@ -1792,6 +1797,16 @@
     setLyricsLock(t >= HEART_LOCK_AT && t < HEART_RELEASE_AT);
   }
 
+  // After the first 51.4 s the visual sequence is done. The words grow to
+  // fill the screen and keep playing with the song until the song ends.
+  function setBigMode(on) {
+    if (!lyricLines) return;
+    if (on === bigMode) return;
+    bigMode = on;
+    lyricLines.classList.toggle('is-big', on);
+    if (!on) currentCue = null; // let the small line come back from the top
+  }
+
   function resetLyrics() {
     currentCue = null;
     setLyricsLock(false);
@@ -1808,11 +1823,20 @@
     }
   }
 
+  function firstPassEnd() {
+    firstPass = false;
+    setBigMode(true);
+    // The visuals stay where the loop left them; the word clock takes over.
+  }
+
   function startFromAudio() {
     if (!songEl) return;
     songEl.currentTime = 0;
+    firstPass = true;
+    setBigMode(false);
     songEl.play().catch(() => {});
     beginCycle(performance.now());
+    resetLyrics();
     syncLyricsFrame();
   }
 
@@ -1823,10 +1847,15 @@
       if (gateEl) gateEl.classList.add('is-hidden');
     });
     songEl.addEventListener('ended', () => {
-      // Loop the song with the experience.
-      try { songEl.currentTime = 0; } catch (e) {}
+      // The song ends: stop looping it. Show the gate again so it can be
+      // played from the start, and put the scene and the small lyrics back.
+      firstPass = true;
+      setBigMode(false);
+      resetLyrics();
       beginCycle(performance.now());
       syncLyricsFrame();
+      if (gateEl) gateEl.classList.remove('is-hidden');
+      if (gateButton) gateButton.focus();
     });
   }
 
@@ -1850,7 +1879,9 @@
 
     let t = (now - startTime) / 1000;
     if (t < 0) t = 0;
-    if (t >= LOOP_AT) {
+    // The sequence loops only for the first 51.4 s. After that it stays put.
+    if (firstPass && t >= LOOP_AT) {
+      firstPass = false;
       beginCycle(now);
       t = 0;
       dt = 0.016;
@@ -1860,13 +1891,16 @@
     // the experience jumps back with it, so visuals and lyrics stay together.
     if (songEl) {
       const at = songEl.currentTime;
-      if (Math.abs(at - t) > 0.4) {
+      // After the first pass the song runs past the finished scene, so its
+      // clock no longer matches the visuals. Only the lyrics follow it.
+      if (firstPass && Math.abs(at - t) > 0.4) {
         beginCycle(now);
         t = 0;
         dt = 0.016;
         currentCue = null;
         setLyricsLock(false);
       }
+
       if (at >= 0.15) {
         syncAudioClock(at);
         setLyricsTime(at);
@@ -1949,7 +1983,12 @@
         locked: locked,
         cues: cues.length,
         sung: document.querySelectorAll('.lyrics-word.is-sung').length,
+        big: bigMode,
+        firstPass: firstPass,
       };
+    },
+    gate() {
+      return gateEl ? !gateEl.classList.contains('is-hidden') : false;
     },
   };
 

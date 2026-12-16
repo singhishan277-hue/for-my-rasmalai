@@ -615,6 +615,34 @@ body {
   opacity: 0;
 }
 
+/* After the first 51.4 s the words grow and fill the screen. */
+.lyrics.is-big {
+  justify-content: center;
+  bottom: auto;
+  top: 50%;
+  transform: translateY(-50%);
+  min-height: 100vh;
+}
+
+.lyrics.is-big .lyrics-song {
+  margin-bottom: 0.9em;
+  font-size: clamp(0.85rem, 2.4vw, 1.5rem);
+  letter-spacing: 0.3em;
+}
+
+.lyrics.is-big .lyrics-line {
+  margin: 0;
+  font-size: clamp(1.6rem, 7.2vw, 4.6rem);
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  font-weight: 300;
+  text-wrap: balance;
+}
+
+.lyrics.is-big .lyrics-word {
+  padding: 0 0.09em;
+}
+
 /* ─────────────────────────  Responsive  ───────────────────────── */
 
 @media (max-width: 640px) {
@@ -637,6 +665,15 @@ body {
 
   .finale-sub > span {
     padding-left: 0.15em;
+  }
+
+  .lyrics.is-big .lyrics-line {
+    font-size: clamp(1.3rem, 8vw, 2.4rem);
+  }
+
+  .lyrics.is-big .lyrics-song {
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
   }
 
   @keyframes subLineIn {
