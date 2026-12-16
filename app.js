@@ -1334,6 +1334,9 @@
 
   function drawScene(t, clock) {
     const w = L.w, h = L.h, dpr = L.dpr;
+    // After the sequence hands over, fade the whole stage out so only the
+    // big lyrics stay on screen. Part 1 is untouched.
+    sceneAlpha = Math.min(sceneAlpha, Math.max(0, Math.min(1, (t - LOOP_AT) / 1.5)));
 
     // 1. Black + tiny stars.
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1386,9 +1389,9 @@
     const ox = pointer.x * 3.2;
     const oy = pointer.y * 2.4;
     ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = sceneAlpha;
     ctx.drawImage(fx, ox, oy, w, h);
-    ctx.globalAlpha = 0.7;
+    ctx.globalAlpha = 0.7 * sceneAlpha;
     ctx.drawImage(bloom, ox, oy, w, h);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
@@ -1695,6 +1698,7 @@
   let currentCue = null;
   let firstPass = true;
   let bigMode = false;
+  let sceneAlpha = 1;   // 0 once the visual sequence has handed over to the lyrics
   const BIG_START_AT = 51.4;   // the visual loop ends here; the words grow after it
   let locked = false;
   let syncRaf = 0;
@@ -1850,6 +1854,7 @@
       // played from the start, and put the scene and the small lyrics back.
       firstPass = true;
       setBigMode(false);
+      sceneAlpha = 1;
       resetLyrics();
       beginCycle(performance.now());
       syncLyricsFrame();
