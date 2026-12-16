@@ -1891,16 +1891,6 @@
     // the experience jumps back with it, so visuals and lyrics stay together.
     if (songEl) {
       const at = songEl.currentTime;
-      // After the first pass the song runs past the finished scene, so its
-      // clock no longer matches the visuals. Only the lyrics follow it.
-      if (firstPass && Math.abs(at - t) > 0.4) {
-        beginCycle(now);
-        t = 0;
-        dt = 0.016;
-        currentCue = null;
-        setLyricsLock(false);
-      }
-
       if (at >= 0.15) {
         syncAudioClock(at);
         setLyricsTime(at);
