@@ -1686,7 +1686,7 @@
     const text = (LYRICS_TEXT[n] || '').trim();
     if (!text || text === '[song]') return; // music-only or vocals-only cue
     cues.push({
-      start: cue[1],
+      start: cue[2][0],
       end: cue[2][1],
       words: text.split(/[\s]+/).filter(Boolean),
       el: null,
