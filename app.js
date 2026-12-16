@@ -1336,7 +1336,7 @@
     const w = L.w, h = L.h, dpr = L.dpr;
     // After the sequence hands over, fade the whole stage out so only the
     // big lyrics stay on screen. Part 1 is untouched.
-    sceneAlpha = Math.min(sceneAlpha, Math.max(0, Math.min(1, (t - LOOP_AT) / 1.5)));
+    if (t > LOOP_AT) sceneAlpha = Math.min(sceneAlpha, Math.max(0, 1 - (t - LOOP_AT) / 1.5));
 
     // 1. Black + tiny stars.
     ctx.setTransform(1, 0, 0, 1, 0, 0);
