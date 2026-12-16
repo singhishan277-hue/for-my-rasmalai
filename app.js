@@ -90,12 +90,11 @@
   }
 
   /* ─────────────────────────────  Cursive lettering  ─────────────────────────────
-     The finished name is defined as six single-stroke SVG paths in index.html:
-     string A = K, e, s and string B = h, u, u. All letters share one local grid:
-     1000 wide, baseline y = 0, x-height y = -100, cap y = -200. The SVG overlay
-     draws each letter with stroke-dashoffset, one after the next, so the lights
-     trace every stroke. The letters are sampled by arc length so the moving
-     particles ride the same curves, with no opacity reveal.
+     The finished name is defined as two single-stroke SVG paths in index.html
+     (namePathA = K-e-s, namePathB = h-u-u). Both paths share one local grid:
+     1000 wide, baseline y = 0, x-height y = -100, ascender/cap y = -200.
+     The SVG overlay draws them with stroke-dashoffset. Each path is sampled by
+     arc length so the moving particles ride the same curves, with no opacity reveal.
   */
 
   // The word box is 26k wide and sits 1.9k above the heart's midpoint, where
@@ -122,15 +121,9 @@
   const finaleSub = document.getElementById('finaleSub');
   const veil = document.getElementById('veil');
   const nameSvg = document.getElementById('nameSvg');
-  // Letter paths per string: [K, e, s] for A and [h, u, u] for B, plus each
-  // letter's four glow copies.
-  const nameDefs = ['A', 'B'].map((k) =>
-    [0, 1, 2].map((j) => {
-      const el = document.getElementById(`namePath${k}${j}`);
-      const uses = Array.from(nameSvg.querySelectorAll(`use[href="#${el.id}"]`));
-      return { el, uses };
-    })
-  );
+  const nameDefs = ['namePathA', 'namePathB'].map((id) => document.getElementById(id));
+  const nameGroups = ['A', 'B'].map((k) => document.getElementById('nameDraw' + k));
+  const nameUseEls = nameGroups.map((g) => Array.from(g.querySelectorAll('use')));
   const nameGlowEls = Array.from(nameSvg.querySelectorAll('.n-wide, .n-mid'));
 
   const ctx = canvas.getContext('2d', { alpha: false });
@@ -421,33 +414,17 @@
     // ── Cursive KESHUU. The SVG paths in index.html are the lettering geometry.
     //    Sample each one into an arc-length table so the particles ride the very
     //    same curves that their stroke-dashoffset draws. ──
-    L.nameLuts = nameDefs.map((letters) => {
+    L.nameLuts = nameDefs.map((el) => {
+      const total = el.getTotalLength();
       const n = NAME_PATH_POINTS;
       const xs = new Float64Array(n + 1);
       const ys = new Float64Array(n + 1);
-      const segs = [];
-      let total = 0;
-      for (let j = 0; j < letters.length; j++) {
-        const len = letters[j].el.getTotalLength();
-        segs.push({ len, start: total });
-        total += len;
-        // Each letter draws on its own dash length.
-        for (let k = 0; k < letters[j].uses.length; k++) {
-          letters[j].uses[k].style.strokeDasharray = `${len} ${len}`;
-        }
-      }
-      // Sample the letters as one arc-length table. The head jumps the small
-      // pen-lift gap between letters while each path draws in turn.
       for (let s = 0; s <= n; s++) {
-        const d = (total * s) / n;
-        let j = 0;
-        while (j < segs.length - 1 && d > segs[j].start + segs[j].len) j++;
-        const local = clamp(d - segs[j].start, 0, segs[j].len);
-        const p = letters[j].el.getPointAtLength(local);
+        const p = el.getPointAtLength((total * s) / n);
         xs[s] = p.x;
         ys[s] = p.y;
       }
-      return { xs, ys, n, length: total, segs };
+      return { xs, ys, n, length: total };
     });
     L.nameStart = [namePoint(0, 0), namePoint(1, 0)];
     L.nameEnd = [namePoint(0, 1), namePoint(1, 1)];
@@ -458,6 +435,12 @@
     nameSvg.style.top = `${(wordBaseline + NAME_VB.y * wordScale).toFixed(2)}px`;
     nameSvg.style.width = `${(NAME_VB.w * wordScale).toFixed(2)}px`;
     nameSvg.style.height = `${(NAME_VB.h * wordScale).toFixed(2)}px`;
+    for (let i = 0; i < 2; i++) {
+      const len = L.nameLuts[i].length;
+      for (let k = 0; k < nameUseEls[i].length; k++) {
+        nameUseEls[i][k].style.strokeDasharray = `${len} ${len}`;
+      }
+    }
 
     // Two lights begin in opposite corners.
     L.start = [
@@ -952,9 +935,8 @@
 
   /* ─────────────────────────────  Name: KESHUU  ───────────────────────────── */
 
-  // The visible lettering is SVG. Each frame moves stroke-dashoffset along each
-  // letter path, in order, so the glowing strokes trace every letter, then
-  // breathe and brighten. Letters wait their turn while earlier ones finish.
+  // The visible lettering is SVG. Each frame moves stroke-dashoffset along both
+  // strings so the glowing strokes draw the letters, then breathe and brighten.
   function updateNameSvg(t, hb) {
     const prog = nameProgress(t);
     const on = prog > 0.0002;
@@ -974,16 +956,11 @@
     }
 
     for (let i = 0; i < 2; i++) {
-      const lut = L.nameLuts[i];
-      const drawn = prog * lut.length;
-      for (let j = 0; j < lut.segs.length; j++) {
-        const seg = lut.segs[j];
-        const local = clamp(drawn - seg.start, 0, seg.len);
-        const off = (seg.len - local).toFixed(2);
-        const uses = nameDefs[i][j].uses;
-        for (let k = 0; k < uses.length; k++) {
-          uses[k].style.strokeDashoffset = off;
-        }
+      const len = L.nameLuts[i].length;
+      const off = (len * (1 - prog)).toFixed(2);
+      const uses = nameUseEls[i];
+      for (let k = 0; k < uses.length; k++) {
+        uses[k].style.strokeDashoffset = off;
       }
     }
   }

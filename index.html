@@ -15,16 +15,13 @@
   <main class="experience" id="experience" aria-label="The Invisible String. Destined to meet. An animated story of two lights that find each other.">
     <canvas id="canvas" aria-hidden="true"></canvas>
 
-    <!-- Cursive KESHUU. Each letter is its own single-stroke SVG path:
-         string A writes K, e, s and string B writes h, u, u. Letters have clear
-         gaps, so no letter touches the next.
-         Local grid: 1000 wide, baseline y = 0, x-height y = -100, cap y = -200.
-         app.js draws each path in turn with stroke-dashoffset and rides the
-         particles on the same curves. -->
+    <!-- Cursive KESHUU. Two single-stroke SVG paths: A writes K-e-s, B writes h-u-u.
+         Local grid: 1000 wide, baseline y = 0, x-height y = -100, ascender y = -200.
+         app.js reveals them with stroke-dashoffset and rides particles on these paths. -->
     <svg class="name-svg" id="nameSvg" viewBox="-30 -250 1060 290" aria-hidden="true" focusable="false">
       <defs>
-        <!-- String A, letter 0: K (kept as before) -->
-        <path id="namePathA0" d="
+        <!-- String A: K + e + s -->
+        <path id="namePathA" d="
           M 98.3 -200
           C 91.3 -152 74.9 -76 58.5 -8
           C 55.0 4 65.5 6 76.1 -6
@@ -34,48 +31,41 @@
           C 207.1 -154 180.2 -140 149.8 -127
           C 132.2 -120 119.3 -113 111.2 -105
           C 140.4 -82 177.8 -40 222.3 -6
-          C 232.8 3 246.9 3 259.8 -6" />
-        <!-- String A, letter 1: e with a clear open loop -->
-        <path id="namePathA1" d="
-          M 284 -12
-          C 290 -48 318 -90 354 -100
-          C 372 -106 360 -118 332 -114
-          C 302 -110 276 -86 282 -60
-          C 288 -34 306 -18 324 -2
-          C 340 12 362 8 378 -12" />
-        <!-- String A, letter 2: s with a clean S curve -->
-        <path id="namePathA2" d="
-          M 498 -88
-          C 488 -108 454 -114 430 -98
-          C 408 -84 414 -62 444 -50
-          C 476 -38 504 -22 494 0
-          C 484 16 446 14 424 2" />
-        <!-- String B, letter 0: h with a shorter ascender and clean hump -->
-        <path id="namePathB0" d="
-          M 538 -160
-          C 532 -108 528 -52 534 2
-          C 540 -40 556 -82 578 -98
-          C 598 -112 616 -98 618 -72
-          C 620 -46 618 -20 624 2
-          C 632 14 648 10 660 -8" />
-        <!-- String B, letter 1: first u with a rounded bottom and right stem -->
-        <path id="namePathB1" d="
-          M 694 -98
-          C 690 -64 686 -28 691 -6
-          C 696 10 716 10 726 -8
-          C 736 -30 742 -64 748 -98
-          C 746 -64 744 -28 750 -4
-          C 754 12 772 10 784 -6
-          C 788 -12 792 -18 796 -24" />
-        <!-- String B, letter 2: second u with a small closing swash -->
-        <path id="namePathB2" d="
-          M 820 -98
-          C 816 -64 812 -28 817 -6
-          C 822 10 842 10 852 -8
-          C 862 -30 868 -64 874 -98
-          C 872 -64 870 -28 876 -4
-          C 880 12 900 10 912 -4
-          C 922 -16 934 -22 956 -18" />
+          C 232.8 3 246.9 3 259.8 -6
+          C 273.8 -34 290.2 -74 306.5 -98
+          C 313.6 -108 290.2 -116 271.4 -108
+          C 252.7 -98 248.0 -78 257.4 -62
+          C 269.1 -42 285.5 -26 299.5 -4
+          C 306.5 4 320.6 2 334.6 -10
+          C 353.3 -38 381.4 -82 404.8 -108
+          C 425.9 -106 442.3 -86 441.1 -62
+          C 439.9 -34 416.5 -10 386.1 -4
+          C 376.8 -2 367.4 -4 360.4 -8
+          C 372.1 2 395.5 0 414.2 -12" />
+        <!-- String B: h + u + u -->
+        <path id="namePathB" d="
+          M 414.2 -12
+          C 421.2 -44 435.3 -120 456.3 -180
+          C 465.7 -208 451.6 -218 432.9 -206
+          C 414.2 -190 414.2 -130 423.5 -86
+          C 428.2 -56 425.9 -20 430.6 -2
+          C 439.9 -32 454.0 -72 477.4 -94
+          C 496.1 -110 524.2 -106 528.8 -84
+          C 532.4 -60 524.2 -30 528.8 -8
+          C 532.4 4 549.9 4 564.0 -8
+          C 580.3 -36 606.1 -74 631.8 -100
+          C 627.1 -68 615.4 -30 610.8 -4
+          C 608.4 8 627.1 10 643.5 0
+          C 659.9 -14 678.6 -54 695.0 -98
+          C 690.3 -66 678.6 -28 673.9 -4
+          C 671.6 6 690.3 8 706.7 -6
+          C 723.1 -34 748.8 -74 774.5 -100
+          C 769.9 -68 758.2 -30 753.5 -4
+          C 751.1 8 769.9 10 786.3 0
+          C 802.6 -14 821.3 -54 837.7 -98
+          C 833.0 -66 821.3 -28 816.7 -4
+          C 814.3 6 833.0 8 851.8 -8
+          C 875.2 -26 910.3 -32 950.0 -18" />
         <filter id="nameBlurWide" x="-20%" y="-30%" width="140%" height="160%">
           <feGaussianBlur stdDeviation="9" />
         </filter>
@@ -87,44 +77,16 @@
         </filter>
       </defs>
       <g id="nameDrawA" class="name-draw">
-        <g class="name-letter">
-          <use class="name-layer n-wide n-wide-a" href="#namePathA0" data-alpha="0.10" filter="url(#nameBlurWide)" />
-          <use class="name-layer n-mid n-mid-a" href="#namePathA0" data-alpha="0.46" filter="url(#nameBlurMid)" />
-          <use class="name-layer n-core n-core-a" href="#namePathA0" filter="url(#nameBlurCore)" />
-          <use class="name-layer n-white n-white-a" href="#namePathA0" />
-        </g>
-        <g class="name-letter">
-          <use class="name-layer n-wide n-wide-a" href="#namePathA1" data-alpha="0.10" filter="url(#nameBlurWide)" />
-          <use class="name-layer n-mid n-mid-a" href="#namePathA1" data-alpha="0.46" filter="url(#nameBlurMid)" />
-          <use class="name-layer n-core n-core-a" href="#namePathA1" filter="url(#nameBlurCore)" />
-          <use class="name-layer n-white n-white-a" href="#namePathA1" />
-        </g>
-        <g class="name-letter">
-          <use class="name-layer n-wide n-wide-a" href="#namePathA2" data-alpha="0.10" filter="url(#nameBlurWide)" />
-          <use class="name-layer n-mid n-mid-a" href="#namePathA2" data-alpha="0.46" filter="url(#nameBlurMid)" />
-          <use class="name-layer n-core n-core-a" href="#namePathA2" filter="url(#nameBlurCore)" />
-          <use class="name-layer n-white n-white-a" href="#namePathA2" />
-        </g>
+        <use class="name-layer n-wide n-wide-a" href="#namePathA" data-alpha="0.10" filter="url(#nameBlurWide)" />
+        <use class="name-layer n-mid n-mid-a" href="#namePathA" data-alpha="0.46" filter="url(#nameBlurMid)" />
+        <use class="name-layer n-core n-core-a" href="#namePathA" filter="url(#nameBlurCore)" />
+        <use class="name-layer n-white n-white-a" href="#namePathA" />
       </g>
       <g id="nameDrawB" class="name-draw">
-        <g class="name-letter">
-          <use class="name-layer n-wide n-wide-b" href="#namePathB0" data-alpha="0.095" filter="url(#nameBlurWide)" />
-          <use class="name-layer n-mid n-mid-b" href="#namePathB0" data-alpha="0.43" filter="url(#nameBlurMid)" />
-          <use class="name-layer n-core n-core-b" href="#namePathB0" filter="url(#nameBlurCore)" />
-          <use class="name-layer n-white n-white-b" href="#namePathB0" />
-        </g>
-        <g class="name-letter">
-          <use class="name-layer n-wide n-wide-b" href="#namePathB1" data-alpha="0.095" filter="url(#nameBlurWide)" />
-          <use class="name-layer n-mid n-mid-b" href="#namePathB1" data-alpha="0.43" filter="url(#nameBlurMid)" />
-          <use class="name-layer n-core n-core-b" href="#namePathB1" filter="url(#nameBlurCore)" />
-          <use class="name-layer n-white n-white-b" href="#namePathB1" />
-        </g>
-        <g class="name-letter">
-          <use class="name-layer n-wide n-wide-b" href="#namePathB2" data-alpha="0.095" filter="url(#nameBlurWide)" />
-          <use class="name-layer n-mid n-mid-b" href="#namePathB2" data-alpha="0.43" filter="url(#nameBlurMid)" />
-          <use class="name-layer n-core n-core-b" href="#namePathB2" filter="url(#nameBlurCore)" />
-          <use class="name-layer n-white n-white-b" href="#namePathB2" />
-        </g>
+        <use class="name-layer n-wide n-wide-b" href="#namePathB" data-alpha="0.095" filter="url(#nameBlurWide)" />
+        <use class="name-layer n-mid n-mid-b" href="#namePathB" data-alpha="0.43" filter="url(#nameBlurMid)" />
+        <use class="name-layer n-core n-core-b" href="#namePathB" filter="url(#nameBlurCore)" />
+        <use class="name-layer n-white n-white-b" href="#namePathB" />
       </g>
     </svg>
 
