@@ -1526,12 +1526,7 @@
     let t = (now - startTime) / 1000;
     if (t < 0) t = 0;
     // The sequence loops only for the first 51.4 s. After that it stays put.
-    if (firstPass && t >= LOOP_AT) {
-      firstPass = false;
-      beginCycle(now);
-      t = 0;
-      dt = 0.016;
-    }
+    if (firstPass && t >= LOOP_AT) firstPassEnd();
 
     const pk = 1 - Math.exp(-dt * 2.6);
     pointer.x += (pointer.tx - pointer.x) * pk;
@@ -1774,6 +1769,7 @@
 
   function syncLyricsFrame() {
     if (!songEl) return;
+    if (songEl.currentTime >= BIG_START_AT) setBigMode(true);
     setLyricsTime(songEl.currentTime);
     syncRaf = requestAnimationFrame(syncLyricsFrame);
   }
@@ -1880,12 +1876,7 @@
     let t = (now - startTime) / 1000;
     if (t < 0) t = 0;
     // The sequence loops only for the first 51.4 s. After that it stays put.
-    if (firstPass && t >= LOOP_AT) {
-      firstPass = false;
-      beginCycle(now);
-      t = 0;
-      dt = 0.016;
-    }
+    if (firstPass && t >= LOOP_AT) firstPassEnd();
 
     // The audio is the master clock. When it restarts (end, replay, new play)
     // the experience jumps back with it, so visuals and lyrics stay together.

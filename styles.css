@@ -573,6 +573,7 @@ body {
 
 .lyrics-line {
   margin: 0.32em 0;
+  font-family: "Tiro Devanagari Hindi", "Noto Serif Devanagari", serif;
   font-size: clamp(1rem, 3.15vw, 2.35rem);
   line-height: 1.55;
   letter-spacing: 0.035em;
