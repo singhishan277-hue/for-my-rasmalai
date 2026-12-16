@@ -124,8 +124,6 @@
   const nameSvg = document.getElementById('nameSvg');
   // Letter paths per string: [K, e, s] for A and [h, u, u] for B, plus each
   // letter's four glow copies.
-  // One light travels each whole string as one continuous path, so every join
-  // between letters has a short connector stroke in the same length.
   const nameDefs = ['A', 'B'].map((k) =>
     [0, 1, 2].map((j) => {
       const el = document.getElementById(`namePath${k}${j}`);
@@ -420,52 +418,36 @@
     };
     L = L_;
 
-    // The light travels each whole string as one continuous path: letters plus
-    // short connector strokes between them, so it never jumps a pen gap.
-    const connectorsFor = (k) =>
-      (k === "A" ? ["nameConnectA1", "nameConnectA2"] : ["nameConnectB1", "nameConnectB2"])
-        .map((id) => document.getElementById(id))
-        .filter(Boolean);
-
-    L.nameLuts = nameDefs.map((letters, i) => {
-      const n = NAME_PATH_POINTS * 2;
+    // ── Cursive KESHUU. The SVG paths in index.html are the lettering geometry.
+    //    Sample each one into an arc-length table so the particles ride the very
+    //    same curves that their stroke-dashoffset draws. ──
+    L.nameLuts = nameDefs.map((letters) => {
+      const n = NAME_PATH_POINTS;
       const xs = new Float64Array(n + 1);
       const ys = new Float64Array(n + 1);
-      const connectors = connectorsFor(i === 0 ? "A" : "B");
-      const connUseGroups = Array.from(nameSvg.querySelectorAll("#nameConnectors .name-connector"));
       const segs = [];
       let total = 0;
-      // Connector strokes between letters, then the letters themselves:
-      // the light runs K to the join, flows on to e, then to the s, and the
-      // same for h, u, u, with no jump between them.
-      for (let c = 0; c < connectors.length; c++) {
-        const len = connectors[c].getTotalLength();
-        const uses = connUseGroups[c] ? Array.from(connUseGroups[c].querySelectorAll("use")) : [];
-        segs.push({ len, start: total, connector: true, el: connectors[c], uses });
-        total += len;
-      }
-      let totalLetters = 0;
       for (let j = 0; j < letters.length; j++) {
         const len = letters[j].el.getTotalLength();
-        segs.push({ len, start: totalLetters, letter: true, el: letters[j].el, uses: letters[j].uses });
-        totalLetters += len;
+        segs.push({ len, start: total });
+        total += len;
         // Each letter draws on its own dash length.
         for (let k = 0; k < letters[j].uses.length; k++) {
           letters[j].uses[k].style.strokeDasharray = `${len} ${len}`;
         }
       }
-      const sum = segs.reduce((acc, s) => acc + s.len, 0);
+      // Sample the letters as one arc-length table. The head jumps the small
+      // pen-lift gap between letters while each path draws in turn.
       for (let s = 0; s <= n; s++) {
-        const d = (sum * s) / n;
+        const d = (total * s) / n;
         let j = 0;
         while (j < segs.length - 1 && d > segs[j].start + segs[j].len) j++;
-        const seg = segs[j];
-        const local = clamp(d - seg.start, 0, seg.len);
-        const p = seg.el.getPointAtLength(local);
+        const local = clamp(d - segs[j].start, 0, segs[j].len);
+        const p = letters[j].el.getPointAtLength(local);
         xs[s] = p.x;
         ys[s] = p.y;
       }
-      return { xs, ys, n, length: sum, segs };
+      return { xs, ys, n, length: total, segs };
     });
     L.nameStart = [namePoint(0, 0), namePoint(1, 0)];
     L.nameEnd = [namePoint(0, 1), namePoint(1, 1)];
@@ -970,11 +952,9 @@
 
   /* ─────────────────────────────  Name: KESHUU  ───────────────────────────── */
 
-  // The visible lettering is SVG. Each frame moves stroke-dashoffset along the
-  // letters and the connectors between them, in order, so the glowing strokes
-  // trace every letter and join, then breathe and brighten. Letters wait their
-  // turn while earlier ones finish, and the connectors run just after them so
-  // the light flows from one letter into the next with no jump.
+  // The visible lettering is SVG. Each frame moves stroke-dashoffset along each
+  // letter path, in order, so the glowing strokes trace every letter, then
+  // breathe and brighten. Letters wait their turn while earlier ones finish.
   function updateNameSvg(t, hb) {
     const prog = nameProgress(t);
     const on = prog > 0.0002;
@@ -996,16 +976,11 @@
     for (let i = 0; i < 2; i++) {
       const lut = L.nameLuts[i];
       const drawn = prog * lut.length;
-      // Every segment in order: K, join, e, join, s for A and h, join, u, join,
-      // u for B. The light follows them as one continuous stroke.
       for (let j = 0; j < lut.segs.length; j++) {
         const seg = lut.segs[j];
-        const len = seg.len;
-        const local = clamp(drawn - seg.start, 0, len);
-        const off = (len - local).toFixed(2);
-        // Set the dash on every glow copy of this segment, not just the core
-        // one, so the whole width of the light travels with it.
-        const uses = seg.uses || [];
+        const local = clamp(drawn - seg.start, 0, seg.len);
+        const off = (seg.len - local).toFixed(2);
+        const uses = nameDefs[i][j].uses;
         for (let k = 0; k < uses.length; k++) {
           uses[k].style.strokeDashoffset = off;
         }

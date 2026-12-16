@@ -15,12 +15,9 @@
   <main class="experience" id="experience" aria-label="The Invisible String. Destined to meet. An animated story of two lights that find each other.">
     <canvas id="canvas" aria-hidden="true"></canvas>
 
-    <!-- Cursive KESHUU. Each letter is its own single-stroke SVG path, with a
-         short connector stroke that joins each letter to the next so the light
-         flows on without a jump.
+    <!-- Cursive KESHUU. Each letter is its own single-stroke SVG path:
          string A writes K, e, s and string B writes h, u, u. Letters have clear
          gaps, so no letter touches the next.
-         Local grid: 1000 wide, baseline y = 0, x-height y = -100, cap y = -200. -->
          Local grid: 1000 wide, baseline y = 0, x-height y = -100, cap y = -200.
          app.js draws each path in turn with stroke-dashoffset and rides the
          particles on the same curves. -->
@@ -38,10 +35,6 @@
           C 132.2 -120 119.3 -113 111.2 -105
           C 140.4 -82 177.8 -40 222.3 -6
           C 232.8 3 246.9 3 259.8 -6" />
-        <!-- String A: short connector from the K's exit to the e -->
-        <path id="nameConnectA1" d="
-          M 259.8 -6
-          C 272.4 -16 279.2 -28 284 -12" />
         <!-- String A, letter 1: e with a clear open loop -->
         <path id="namePathA1" d="
           M 284 -12
@@ -57,16 +50,6 @@
           C 408 -84 414 -62 444 -50
           C 476 -38 504 -22 494 0
           C 484 16 446 14 424 2" />
-        <!-- String A: short connector from the s's exit to the h -->
-        <path id="nameConnectA2" d="
-          M 424 2
-          C 426 -8 430 -16 436 -22
-          C 442 -28 448 -32 452 -42
-          C 454 -50 458 -58 462 -64
-          C 466 -70 470 -76 476 -80
-          C 482 -84 488 -88 498 -98
-          C 504 -104 510 -110 516 -114
-          C 522 -118 528 -120 534 -160" />
         <!-- String B, letter 0: h with a shorter ascender and clean hump -->
         <path id="namePathB0" d="
           M 538 -160
@@ -75,10 +58,6 @@
           C 598 -112 616 -98 618 -72
           C 620 -46 618 -20 624 2
           C 632 14 648 10 660 -8" />
-        <!-- String B: short connector from the h's exit to the first u -->
-        <path id="nameConnectB1" d="
-          M 660 -8
-          C 666 -30 674 -64 694 -98" />
         <!-- String B, letter 1: first u with a rounded bottom and right stem -->
         <path id="namePathB1" d="
           M 694 -98
@@ -88,11 +67,6 @@
           C 746 -64 744 -28 750 -4
           C 754 12 772 10 784 -6
           C 788 -12 792 -18 796 -24" />
-        <!-- String B: short connector from the first u's exit to the second u -->
-        <path id="nameConnectB2" d="
-          M 796 -24
-          C 798 -46 794 -68 800 -88
-          C 804 -104 810 -110 820 -98" />
         <!-- String B, letter 2: second u with a small closing swash -->
         <path id="namePathB2" d="
           M 820 -98
@@ -112,32 +86,6 @@
           <feGaussianBlur stdDeviation="0.9" />
         </filter>
       </defs>
-      <g id="nameConnectors" class="name-connectors">
-        <g class="name-connector" style="stroke-dasharray: 60 60">
-          <use class="name-layer n-wide n-wide-c1" href="#nameConnectA1" data-alpha="0.10" filter="url(#nameBlurWide)" />
-          <use class="name-layer n-mid n-mid-c1" href="#nameConnectA1" data-alpha="0.46" filter="url(#nameBlurMid)" />
-          <use class="name-layer n-core n-core-c1" href="#nameConnectA1" filter="url(#nameBlurCore)" />
-          <use class="name-layer n-white n-white-c1" href="#nameConnectA1" />
-        </g>
-        <g class="name-connector">
-          <use class="name-layer n-wide n-wide-c2" href="#nameConnectA2" data-alpha="0.10" filter="url(#nameBlurWide)" />
-          <use class="name-layer n-mid n-mid-c2" href="#nameConnectA2" data-alpha="0.46" filter="url(#nameBlurMid)" />
-          <use class="name-layer n-core n-core-c2" href="#nameConnectA2" filter="url(#nameBlurCore)" />
-          <use class="name-layer n-white n-white-c2" href="#nameConnectA2" />
-        </g>
-        <g class="name-connector">
-          <use class="name-layer n-wide n-wide-c3" href="#nameConnectB1" data-alpha="0.095" filter="url(#nameBlurWide)" />
-          <use class="name-layer n-mid n-mid-c3" href="#nameConnectB1" data-alpha="0.43" filter="url(#nameBlurMid)" />
-          <use class="name-layer n-core n-core-c3" href="#nameConnectB1" filter="url(#nameBlurCore)" />
-          <use class="name-layer n-white n-white-c3" href="#nameConnectB1" />
-        </g>
-        <g class="name-connector">
-          <use class="name-layer n-wide n-wide-c4" href="#nameConnectB2" data-alpha="0.095" filter="url(#nameBlurWide)" />
-          <use class="name-layer n-mid n-mid-c4" href="#nameConnectB2" data-alpha="0.43" filter="url(#nameBlurMid)" />
-          <use class="name-layer n-core n-core-c4" href="#nameConnectB2" filter="url(#nameBlurCore)" />
-          <use class="name-layer n-white n-white-c4" href="#nameConnectB2" />
-        </g>
-      </g>
       <g id="nameDrawA" class="name-draw">
         <g class="name-letter">
           <use class="name-layer n-wide n-wide-a" href="#namePathA0" data-alpha="0.10" filter="url(#nameBlurWide)" />
