@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#000000">
-  <meta name="description" content="The Invisible String — a cinematic story of two lights destined to meet.">
+  <meta name="description" content="The Invisible String — a cinematic story of two lights destined to meet, with a song and word by word lyrics.">
   <title>The Invisible String — Destined to Meet</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -93,6 +93,31 @@
     <div class="vignette" aria-hidden="true"></div>
     <div class="grain" aria-hidden="true"></div>
 
+    <!-- Tap-to-open entry. Browsers only allow sound after a click, so the
+         first touch starts the song and the story together. -->
+    <div class="gate" id="gate">
+      <div class="gate-inner">
+        <p class="gate-eyebrow">A song, and a story</p>
+        <h1 class="gate-title">The Invisible String</h1>
+        <p class="gate-sub">destined to meet</p>
+        <button class="gate-button" id="gateButton" type="button">
+          <span class="gate-pulse" aria-hidden="true"></span>
+          <span>Play with sound</span>
+        </button>
+        <p class="gate-note">with &ldquo;Jaan Ho Meri&rdquo; — The Realfreedom</p>
+      </div>
+    </div>
+
+    <!-- Lyrics, word by word, on the audio clock. Each word lights up as it
+         is sung. Low on the screen, so the heart and KESHUU stay clear. -->
+    <div class="lyrics" id="lyrics" aria-live="polite">
+      <p class="lyrics-song">Jaan Ho Meri &mdash; The Realfreedom</p>
+      <div class="lyrics-line" id="lyricLine0"></div>
+      <div class="lyrics-line" id="lyricLine1"></div>
+      <div class="lyrics-line" id="lyricLine2"></div>
+      <div class="lyrics-line" id="lyricLine3"></div>
+    </div>
+
     <section class="opening" id="opening" aria-labelledby="title">
       <h1 id="title">The Invisible String</h1>
       <div class="ornament" aria-hidden="true"><span></span><i></i><span></span></div>
@@ -109,6 +134,10 @@
 
     <div class="veil" id="veil" aria-hidden="true"></div>
   </main>
+
+  <!-- The song. Looped with the experience; the gate unlocks sound. -->
+  <audio id="song" src="Jaan Ho Meri - (Lyrics)  The Realfreedom.mp3" preload="auto" loop></audio>
+
   <script src="app.js"></script>
 </body>
 </html>

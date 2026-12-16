@@ -1583,20 +1583,335 @@
   }
 
   /* Small hooks used to synchronise captures and to test individual phases. */
-  window.__invisibleString = {
-    replay: softReplay,
-    cacheStats() {
-      const c = L.heartCache;
-      if (!c) return null;
-      const g = c.getContext('2d');
-      const d = g.getImageData(0, 0, c.width, c.height).data;
-      let sum = 0;
-      let max = 0;
-      for (let i = 3; i < d.length; i += 4) {
-        sum += d[i];
-        if (d[i] > max) max = d[i];
+  /* ─────────────────────────  The song and the lyrics  ─────────────────────────
+     Word timings come from the SRT file, line by line. Inside each line the
+     words are spread evenly from the line start to the line end, so each word
+     lights up as the line is sung. The visual loop stays on its own clock;
+     the lyrics follow the audio clock. */
+
+  const LYRICS_LINES = [
+    [0, 6.160, [4.584, 6.160]],
+    [1, 10.240, [6.160, 10.240]],
+    [2, 14.719, [10.240, 14.719]],
+    [3, 19.039, [14.719, 19.039]],
+    [4, 23.039, [19.039, 23.039]],
+    [5, 24.800, [23.039, 24.800]],
+    [6, 28.165, [24.800, 28.165]],
+    [7, 28.240, [28.165, 28.240]],
+    [8, 34.160, [28.240, 34.160]],
+    [9, 37.680, [34.160, 37.680]],
+    [10, 41.320, [37.680, 41.320]],
+    [11, 51.760, [49.780, 51.760]],
+    [12, 55.440, [51.760, 55.440]],
+    [13, 57.840, [55.440, 57.840]],
+    [14, 61.440, [57.840, 61.440]],
+    [15, 65.280, [61.440, 65.280]],
+    [16, 68.799, [65.280, 68.799]],
+    [17, 72.240, [68.799, 72.240]],
+    [18, 76.635, [72.240, 76.635]],
+    [19, 79.280, [76.635, 79.280]],
+    [20, 83.759, [79.280, 83.759]],
+    [21, 88.240, [83.759, 88.240]],
+    [22, 91.060, [88.240, 91.060]],
+    [23, 92.159, [91.060, 92.159]],
+    [24, 97.596, [92.159, 97.596]],
+    [25, 102.560, [97.596, 102.560]],
+    [26, 106.640, [102.560, 106.640]],
+    [27, 112.006, [106.640, 112.006]],
+    [28, 117.200, [112.006, 117.200]],
+    [29, 120.576, [117.200, 120.576]],
+    [30, 127.126, [125.106, 127.126]],
+    [31, 133.676, [131.656, 133.676]],
+  ];
+
+  // The lyric text, in the same order as LYRICS_LINES. A cue that is only
+  // music ("[song]") or only vocals carries no words and is skipped.
+  const LYRICS_TEXT = [
+    '[song]',
+    'मेरा दिल ये भर जाएगा। देखने से बात कर',
+    'लेंगे तुमसे। बात कर लेंगे तुमसे।',
+    'इजहार कर लेंगे तुमसे। तुम तो जान हो',
+    'मेरी। तुम तो जान हो मेरी।',
+    'मैं तेरे बिन हूं',
+    'क्या? तुम हो प्यार आखरी।',
+    '[song]',
+    'तुम तो जान हो मेरी तुम तो जान हो मेरी',
+    'मैं तेरे बिन हूं क्या तुम हो',
+    'प्यार आखरी',
+    '[song]',
+    'कभी तो मुझे है लगे जैसे तू ही मेरे लिए',
+    'दिल की है रोशनी',
+    'पर देखता हूं जब तलक तुझे तू है',
+    'किसी और की ऐसा तो कभी होगा ही के तुम',
+    'हमको देखो और साथ रख लो हमें तेरी',
+    'यादों ने है किया थोड़ा सा फिदा फिर भी',
+    'काश होते कसम से तेरी है कमी यहां',
+    'पे मेरे संग चलो ना',
+    'आगे तुमको है पता कसम से के तुम',
+    'होते संग सफर में तो हम मर ही जाते क्या',
+    'तुमसे लड़ ना पाते हां तेरी',
+    '[song]',
+    'है कमी जो अब उसको भर भी पाते क्या कि तुम',
+    'साथ हो मेरा तुमसे मेरी चांदनी',
+    'मैं तेरे बिन क्या तुम हो प्यार',
+    'आखरी तुम तो जान हो मेरी तुम तो जान',
+    'हो मेरी मैं तेरे बिन क्या तुम',
+    'प्यार आखरी',
+    '[song]',
+    '[song]',
+  ];
+
+
+  /* ─────────────────────────────  Song + word by word lyrics  ─────────────────────────────
+
+     The SRT gives one timing window per lyric line. Inside a window the words
+     are spread evenly, so each word lights up in turn as the line is sung.
+     Music-only and vocals-only cues are skipped. The lyrics follow the audio
+     clock; the visual loop keeps its own 51.4 s length and restarts with the
+     song when the song restarts.
+
+     [song] markers mean the cue carries no words (music or vocals only).     */
+
+  const lyricLines = document.getElementById('lyrics');
+  const lyricEls = [0, 1, 2, 3].map((n) => document.getElementById('lyricLine' + n));
+  const songEl = document.getElementById('song');
+  const gateEl = document.getElementById('gate');
+  const gateButton = document.getElementById('gateButton');
+
+  const HEART_LOCK_AT = 37.2;
+  const HEART_RELEASE_AT = 41.4;
+
+  const cues = [];
+  LYRICS_LINES.forEach((cue, n) => {
+    const text = (LYRICS_TEXT[n] || '').trim();
+    if (!text || text === '[song]') return; // music-only or vocals-only cue
+    cues.push({
+      start: cue[1],
+      end: cue[2][1],
+      words: text.split(/[\s]+/).filter(Boolean),
+      el: null,
+      wordEls: [],
+    });
+  });
+
+  let built = false;
+  let currentCue = null;
+  let locked = false;
+  let syncRaf = 0;
+  let lineEl = null;
+  let wordEls = [];
+
+  function buildLyrics() {
+    if (built) return;
+    built = true;
+    // One line slot: only the line being sung is ever in the DOM.
+    lineEl = document.getElementById('lyricLine0');
+    lyricEls.forEach((el) => {
+      if (el && el !== lineEl) el.textContent = '';
+    });
+    if (!lineEl) return;
+    const frag = document.createDocumentFragment();
+    cues.forEach((cue, ci) => {
+      const span = document.createElement('span');
+      span.className = 'lyrics-line';
+      span.dataset.cue = String(ci);
+      cue.words.forEach((word) => {
+        const w = document.createElement('span');
+        w.className = 'lyrics-word';
+        w.textContent = word + ' ';
+        span.appendChild(w);
+      });
+      frag.appendChild(span);
+      cue.el = span;
+      cue.wordEls = Array.prototype.slice.call(span.querySelectorAll('.lyrics-word'));
+    });
+    lineEl.appendChild(frag);
+  }
+
+  function paintCue(cue, t) {
+    if (!cue) return;
+    const span0 = cue.end - cue.start;
+    const frac = cue.wordEls.length ? clamp((t - cue.start) / Math.max(0.001, span0), 0, 1) * cue.words.length : 0;
+    cue.wordEls.forEach((w, wi) => {
+      const on = frac > wi + 0.0001;
+      w.classList.toggle('is-sung', on);
+      w.classList.toggle('is-past', on);
+    });
+  }
+
+  function setLyricsTime(t) {
+    buildLyrics();
+    if (!cues.length || !lineEl) return;
+    if (t < cues[0].start || t > cues[cues.length - 1].end) {
+      lyricLines.classList.remove('is-on');
+      currentCue = null;
+      if (lineEl && lineEl.firstChild) lineEl.textContent = '';
+      return;
+    }
+    let cue = null;
+    for (let i = 0; i < cues.length; i++) {
+      if (t >= cues[i].start && t <= cues[i].end) { cue = cues[i]; break; }
+      if (cues[i].start > t) { cue = cues[i - 1]; break; }
+    }
+    if (cue !== currentCue) {
+      currentCue = cue;
+      lyricEls.forEach((el) => { if (el) el.classList.remove('is-active'); });
+      lyricLines.classList.add('is-on');
+      // Rebuild in place so only the current line is shown and word spans
+      // stay cheap to update every frame.
+      lineEl.textContent = '';
+      lineEl.appendChild(cue.el);
+      cue.wordEls = Array.prototype.slice.call(cue.el.querySelectorAll('.lyrics-word'));
+      cue.el.classList.add('is-active');
+    }
+    paintCue(cue, t);
+  }
+
+  function syncLyricsFrame() {
+    if (!songEl) return;
+    setLyricsTime(songEl.currentTime);
+    syncRaf = requestAnimationFrame(syncLyricsFrame);
+  }
+
+  // The lyrics are driven by the audio clock only: when the song starts or
+  // restarts we re-run the loop from the current time, never from a cleared DOM.
+  function syncLyricsFromAudio() {
+    if (!songEl) return;
+    setLyricsTime(songEl.currentTime);
+    syncLyricsFrame();
+  }
+
+  function setLyricsLock(on) {
+    if (!lyricLines) return;
+    if (on === locked) return;
+    locked = on;
+    lyricLines.classList.toggle('is-locked', on);
+  }
+
+  function lockForHeart(t) {
+    setLyricsLock(t >= HEART_LOCK_AT && t < HEART_RELEASE_AT);
+  }
+
+  function resetLyrics() {
+    currentCue = null;
+    setLyricsLock(false);
+    buildLyrics();
+    lyricLines && lyricLines.classList.remove('is-locked');
+    // Keep the cue spans: the next setLyricsTime call swaps in the right line.
+    if (lineEl && lineEl.firstChild) lineEl.textContent = '';
+    if (cues.length) {
+      const first = cues[0];
+      lineEl.appendChild(first.el);
+      first.wordEls = Array.prototype.slice.call(first.el.querySelectorAll('.lyrics-word'));
+      first.el.classList.add('is-active');
+      currentCue = first;
+    }
+  }
+
+  function startFromAudio() {
+    if (!songEl) return;
+    songEl.currentTime = 0;
+    songEl.play().catch(() => {});
+    beginCycle(performance.now());
+    syncLyricsFrame();
+  }
+
+  if (songEl && gateButton) {
+    gateButton.addEventListener('click', () => {
+      if (!songEl) return;
+      startFromAudio();
+      if (gateEl) gateEl.classList.add('is-hidden');
+    });
+    songEl.addEventListener('ended', () => {
+      // Loop the song with the experience.
+      try { songEl.currentTime = 0; } catch (e) {}
+      beginCycle(performance.now());
+      syncLyricsFrame();
+    });
+  }
+
+  function syncAudioClock(t) {
+    if (!songEl) return;
+    lockForHeart(t);
+  }
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+
+    if (!started) {
+      drawIdle(now / 1000);
+      return;
+    }
+
+    let dt = (now - lastNow) / 1000;
+    if (!(dt > 0)) dt = 0.016;
+    if (dt > 0.05) dt = 0.05;
+    lastNow = now;
+
+    let t = (now - startTime) / 1000;
+    if (t < 0) t = 0;
+    if (t >= LOOP_AT) {
+      beginCycle(now);
+      t = 0;
+      dt = 0.016;
+    }
+
+    // The audio is the master clock. When it restarts (end, replay, new play)
+    // the experience jumps back with it, so visuals and lyrics stay together.
+    if (songEl) {
+      const at = songEl.currentTime;
+      if (Math.abs(at - t) > 0.4) {
+        beginCycle(now);
+        t = 0;
+        dt = 0.016;
+        currentCue = null;
+        setLyricsLock(false);
       }
-      return { w: c.width, h: c.height, avgAlpha: +(sum / (d.length / 4)).toFixed(3), maxAlpha: max, builds: heartCacheBuilds };
+      if (at >= 0.15) {
+        syncAudioClock(at);
+        setLyricsTime(at);
+      }
+    }
+
+    updateUI(t);
+    updateSparks(t, dt);
+    drawScene(t, now / 1000);
+  }
+
+  function boot() {
+    if (boot.done) return;
+    boot.done = true;
+    rebuildLayout();
+
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      pointer.tx = clamp((e.clientX / L.w) * 2 - 1, -1, 1);
+      pointer.ty = clamp((e.clientY / L.h) * 2 - 1, -1, 1);
+    }, { passive: true });
+
+    window.addEventListener('pointerleave', () => { pointer.tx = 0; pointer.ty = 0; });
+    window.addEventListener('blur', () => { pointer.tx = 0; pointer.ty = 0; });
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('keydown', onKeyDown);
+
+    requestAnimationFrame(frame);
+
+    let booted = false;
+    const startOnce = () => {
+      if (booted) return;
+      booted = true;
+      start();
+    };
+    if (document.readyState === 'complete') startOnce();
+    else window.addEventListener('load', startOnce, { once: true });
+    startOnce();
+  }
+
+  window.__invisibleString = {
+    replay() {
+      if (!started) start();
+      const t = currentTime();
+      if (t < FADE_AT) softReplay();
     },
     seek(seconds) {
       if (!started) start();
@@ -1625,6 +1940,16 @@
       if (cycleFlags.line1) finaleMain.classList.add('show');
       if (cycleFlags.line2) finaleSub.classList.add('show');
       veil.classList.remove('is-on');
+      resetLyrics();
+    },
+    stats() {
+      return {
+        audio: songEl ? { t: +songEl.currentTime.toFixed(3), paused: songEl.paused, duration: songEl.duration } : null,
+        lyricsOn: lyricLines ? lyricLines.classList.contains('is-on') : null,
+        locked: locked,
+        cues: cues.length,
+        sung: document.querySelectorAll('.lyrics-word.is-sung').length,
+      };
     },
   };
 
